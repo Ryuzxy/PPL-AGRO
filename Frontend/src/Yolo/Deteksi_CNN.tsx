@@ -95,6 +95,13 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
     kuartir_terdampak: 'Kanan Belakang (Target Healed)',
     grade: 'A',
   });
+  const waDetectionMessage = `Laporan Hasil Deteksi CNN MowTitis
+Sapi #${selectedCow.id} (${selectedCow.name})
+Status: ${aiResult.status_prediksi}
+Tingkat keyakinan: ${aiResult.confidence_skor.toFixed(1)}%
+Probabilitas mastitis: ${aiResult.probabilitas_mastitis.toFixed(1)}%
+Bagian terdampak: ${aiResult.kuartir_terdampak}
+Rekomendasi: ${aiResult.grade === 'A' ? 'Lanjutkan sanitasi dan pemeriksaan rutin.' : 'Pisahkan susu terdampak dan konsultasikan ke dokter hewan.'}`;
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1273,8 +1280,8 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                         <span>Cetak Catatan</span>
                       </button>
 
-                      <a 
-                        href={`https://wa.me/?text=Laporan%20Kesehatan%20Ambing%20Sapi%20%23${selectedCow.id}%20${selectedCow.name}:%20Kondisi%20Sehat%20(98.6%25),%20Aman.`}
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(waDetectionMessage)}`}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-[#8df5e4] text-[#00201c] hover:bg-[#70d8c8] transition-colors text-[12px] font-bold"
