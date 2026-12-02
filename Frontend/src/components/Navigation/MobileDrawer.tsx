@@ -20,7 +20,6 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
 }) => {
   const weatherHook = useWeather();
   const active = activeScreen || currentScreen || '';
-  return null;
 
   /* Legacy mobile drawer retained for desktop navigation compatibility. */
   if (!isOpen) return null;

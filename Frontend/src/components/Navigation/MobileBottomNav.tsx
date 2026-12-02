@@ -1,4 +1,5 @@
 import React from 'react';
+import { signOutApp } from '../../auth';
 
 interface MobileBottomNavProps {
   activeScreen: string;
@@ -59,6 +60,15 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={() => void signOutApp()}
+          className="flex flex-col items-center justify-center py-1 px-2 min-w-[56px] text-[#ba1a1a] hover:text-[#8f1515] transition-all"
+          aria-label="Keluar"
+        >
+          <span className="material-symbols-outlined text-[22px]">logout</span>
+          <span className="text-[10px] sm:text-[11px] mt-0.5 tracking-tight font-medium">Keluar</span>
+        </button>
       </div>
     </nav>
   );
