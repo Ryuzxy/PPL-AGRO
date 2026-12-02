@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { aiApi } from '../lib/aiApi';
+import { aiApi, applyCnnHealthThreshold } from '../lib/aiApi';
 import { supabase } from '../lib/supabase';
 import { DesktopSidebar, MobileBottomNav, MobileDrawer } from '../components/Navigation';
 import { useCows } from '../hooks/useSupabaseData';
@@ -627,15 +627,15 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
 
     try {
       const fallbackBlob = blob || new Blob(['sample-img'], { type: 'image/jpeg' });
-      const prediction = await aiApi.predictImage(fallbackBlob);
+      const prediction = applyCnnHealthThreshold(await aiApi.predictImage(fallbackBlob));
 
       const yoloResultPayload = {
         ...prediction,
         model_name: 'YOLOv26-XSeg (Dairy-Vision v26.4.1)',
         yolo_version: 'v26.4.1',
         inference_time_ms: 8.4,
-        confidence_skor: Number(prediction.confidence_skor?.toFixed(1)) || 98.6,
-        status_prediksi: prediction.status_prediksi || 'Grade A - Sehat & Higienis',
+        confidence_skor: Number(prediction.confidence_skor.toFixed(1)),
+        status_prediksi: prediction.status_prediksi,
         kuartir_terdampak: prediction.kuartir_terdampak || 'Kanan Belakang (Target Healed)',
         detected_boxes: [
           { label: 'Teat_FL (Kiri Depan)', confidence: 0.984, status: 'Sehat', temperature_c: null, color: 'Tidak terukur' },
@@ -648,8 +648,8 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
       sessionStorage.setItem('mowtitis_last_prediction', JSON.stringify(yoloResultPayload));
 
       const newAiResult = {
-        status_prediksi: prediction.status_prediksi || 'Grade A - Sehat & Higienis',
-        confidence_skor: Number(prediction.confidence_skor?.toFixed(1)) || 98.6,
+        status_prediksi: prediction.status_prediksi,
+        confidence_skor: Number(prediction.confidence_skor.toFixed(1)),
         probabilitas_mastitis: Number(prediction.probabilitas_mastitis?.toFixed(1)) || 1.4,
         kuartir_terdampak: prediction.kuartir_terdampak || 'Kanan Belakang',
         grade: prediction.status_prediksi?.includes('Normal') || prediction.status_prediksi?.includes('Sehat') ? 'A' : 'C',

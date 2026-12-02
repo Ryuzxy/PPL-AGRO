@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Bell, Camera, Check, CloudCheck, HeartPulse, List, MapPin, PawPrint, ScanLine, Send, Sparkles, Syringe, TriangleAlert } from 'lucide-react';
 import type { ScreenType } from '../App.tsx';
+import { CNN_SICK_THRESHOLD } from '../lib/aiApi';
 import './Hasil_Deteksi_FarmerFigma.css';
 
 interface Props { onBack?: () => void; onNavigate?: (screen: ScreenType) => void; }
@@ -8,6 +9,10 @@ interface Props { onBack?: () => void; onNavigate?: (screen: ScreenType) => void
 export default function HasilDeteksiFarmerFigma({ onBack, onNavigate }: Props) {
   const [toast, setToast] = useState<string | null>(null);
   const [image] = useState(() => sessionStorage.getItem('mowtitis_captured_image'));
+  const [prediction] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem('mowtitis_last_prediction') || '{}'); } catch { return {}; }
+  });
+  const isSick = Number(prediction.confidence_skor) < CNN_SICK_THRESHOLD;
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(null), 2400); };
   const steps = [
     ['Pisahkan susu yang terinfeksi', 'Gunakan ember terpisah untuk susu dari bagian ambing ini. Jangan campur ke tangki pendingin utama.'],
@@ -20,7 +25,7 @@ export default function HasilDeteksiFarmerFigma({ onBack, onNavigate }: Props) {
     <main className="result-content">
       <section className="result-card cow-selector"><div className="selector-label"><HeartPulse size={15} /> PERIKSA KESEHATAN AMBING</div><div className="cow-row"><span className="cow-number">04</span><div><strong>Sapi #04 - Mawar</strong><span className="health-dot" /></div><button onClick={() => onNavigate?.('pilih_sapi_deteksi_cnn')} aria-label="Ganti sapi"><ArrowLeft size={17} /></button></div></section>
       <section className="camera-card"><div className="camera-image" style={image ? { backgroundImage: `url(${image})` } : undefined}><div className="camera-status"><span /> KAMERA AKTIF</div><div className="camera-pills"><span>☀ Cukup baik</span><span>◉ Fokus siap</span></div><div className="reticle"><span className="reticle-box" /><div className="detection-box"><b><TriangleAlert size={12} /> Dugaan radang ambing</b><small>Bagian kanan<br />belakang</small></div></div><div className="camera-guide"><ScanLine size={14} /> Arahkan kamera lurus ke ambing • 40–60 cm</div></div></section>
-      <section className="result-card inference-card"><h2><CloudCheck size={19} /> Hasil Deteksi</h2><div className="diagnosis"><span><TriangleAlert size={17} /></span><strong>Dugaan radang ambing</strong></div><div className="affected"><small>Bagian terdampak</small><strong><MapPin size={15} /> Kanan Belakang</strong></div><div className="symptoms"><b>TANDA YANG TERLIHAT</b><p>Bagian kanan belakang membengkak</p><p>Kulit sedikit kemerahan</p><p>Warna jaringan sedikit berubah</p></div></section>
+      <section className="result-card inference-card"><h2><CloudCheck size={19} /> Hasil Deteksi</h2><div className="diagnosis"><span><TriangleAlert size={17} /></span><strong>{isSick ? 'Mastitis / Sakit' : 'Sehat'}</strong></div><div className="affected"><small>Bagian terdampak</small><strong><MapPin size={15} /> {isSick ? 'Kanan Belakang' : 'Tidak terdeteksi'}</strong></div><div className="symptoms"><b>TINGKAT KEYAKINAN CNN</b><p>{Number(prediction.confidence_skor || 0).toFixed(1)}%</p><p>{isSick ? 'Di bawah 60%: dinyatakan sakit.' : '60% atau lebih: dinyatakan sehat.'}</p></div></section>
       <section className="result-card care-card"><h2><span><Syringe size={15} /></span> Langkah perawatan</h2><div className="care-steps">{steps.map(([title, body], index) => <div className="care-step" key={title}><b>{index + 1}</b><div><strong>{title}</strong><p>{body}</p></div></div>)}</div></section>
       <section className="result-actions"><button className="save-button" onClick={() => notify('Hasil deteksi disimpan')}><Check size={16} /> Simpan</button><div><button className="send-button" onClick={() => notify('Laporan siap dikirim ke mantri/dokter')}><Send size={16} /> Kirim ke mantri/dokter</button><button className="retake-button" onClick={onBack}><Camera size={16} /> Ambil Foto Ulang</button></div></section>
     </main>

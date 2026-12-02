@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { aiApi } from '../lib/aiApi';
+import { aiApi, applyCnnHealthThreshold } from '../lib/aiApi';
 import { DesktopSidebar, MobileBottomNav, MobileDrawer } from '../components/Navigation';
 import './yolo-mobile.css';
 
@@ -227,7 +227,7 @@ export const DeteksiMastitisCNNInspeksi: React.FC<DeteksiMastitisCNNInspeksiProp
 
     try {
       const fallbackBlob = imageBlob || new Blob(['fake-image'], { type: 'image/jpeg' });
-      const prediction = await aiApi.predictImage(fallbackBlob);
+      const prediction = applyCnnHealthThreshold(await aiApi.predictImage(fallbackBlob));
 
       // Structure rich YOLO v26 payload for results screen
       const yoloResultPayload = {
@@ -274,7 +274,7 @@ export const DeteksiMastitisCNNInspeksi: React.FC<DeteksiMastitisCNNInspeksiProp
 
       setIsAnalyzing(true);
       try {
-        const prediction = await aiApi.predictImage(file);
+        const prediction = applyCnnHealthThreshold(await aiApi.predictImage(file));
         const yoloResultPayload = {
           ...prediction,
           model_name: 'YOLOv26-XSeg (Dairy-Vision v26.4.1)',

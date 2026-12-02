@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CNN_SICK_THRESHOLD } from '../lib/aiApi';
 import { DesktopSidebar, MobileBottomNav, MobileDrawer } from '../components/Navigation';
 
 interface HasilDeteksiMastitisProps {
@@ -49,8 +50,10 @@ export const HasilDeteksiMastitis: React.FC<HasilDeteksiMastitisProps> = ({
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const status = predictionData?.status_prediksi || parsedPrediction?.status_prediksi || 'Mulai Ada Radang Susu (Perlu Diobati)';
   const confidence = predictionData?.confidence_skor || parsedPrediction?.confidence_skor || 96.8;
+  const status = confidence < CNN_SICK_THRESHOLD
+    ? 'Mastitis / Sakit'
+    : (predictionData?.status_prediksi || parsedPrediction?.status_prediksi || 'Sehat');
   const kuartir = predictionData?.kuartir_terdampak || parsedPrediction?.kuartir_terdampak || 'Puting Belakang Kiri';
   const recommendation = predictionData?.rekomendasi_penanganan || parsedPrediction?.rekomendasi_penanganan || 'Beri obat salep radang susu setelah selesai perah sore pada puting belakang kiri. Susu dari bagian ini jangan dicampur ke ember perah utama.';
   const detectedBoxes = parsedPrediction?.detected_boxes || [
