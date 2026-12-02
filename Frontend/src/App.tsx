@@ -8,6 +8,7 @@ import { canAccessScreen, getCurrentAppUser, recordActivity, setActiveRole, sign
 import Opening from './Opening.tsx';
 import DashboardWeb from './Dashboard/Dashboard_Web.tsx';
 import DashboardKandangMowtitis from './Dashboard/Dashboard_Kandang_Mowtitis.tsx';
+import DashboardFarmerFigma from './Dashboard/Dashboard_FarmerFigma.tsx';
 
 // 2. Keuangan & Kas Mikro (Consolidated)
 import DashboardKas from './Kas/Dashboard_Kas.tsx';
@@ -28,6 +29,7 @@ import RingkasanProduksiKawanan from './Kawanan/Ringkasan_Produksi_Kawanan.tsx';
 import PilihSapiDeteksiCNN from './Yolo/Pilih_Sapi_Deteksi_CNN.tsx';
 import DeteksiCNN from './Yolo/Deteksi_CNN.tsx';
 import HasilDeteksiMastitis from './Yolo/Hasil_Deteksi_Mastitis.tsx';
+import HasilDeteksiFarmerFigma from './Yolo/Hasil_Deteksi_FarmerFigma.tsx';
 import PemindaiRFID from './Yolo/Pemindai_RFID.tsx';
 import KetikManualEartag from './Yolo/Ketik_Manual_Eartag.tsx';
 import TelemetriRutin from './Yolo/Telemetri_Rutin.tsx';
@@ -118,7 +120,7 @@ export default function App() {
   const handleAuthenticated = (authenticatedUser: AppUser) => {
     setUser(authenticatedUser);
     setShowProfile(true);
-    const firstScreen = authenticatedUser.role === 'farmer' ? 'pemerahan' : 'dashboard';
+    const firstScreen = authenticatedUser.role === 'farmer' ? 'dashboard_kandang_mowtitis' : 'dashboard';
     setCurrentScreen(firstScreen);
     sessionStorage.setItem('mowtitis-screen', firstScreen);
   };
@@ -191,7 +193,9 @@ export default function App() {
         <DashboardWeb onNavigate={handleNavigate} userName={user.email} userRole={user.role} />
       )}
       {(currentScreen === 'dashboard_kandang_mowtitis' || currentScreen === 'dashboard_mobile') && (
-        <DashboardKandangMowtitis onNavigate={handleNavigate} />
+        user.role === 'farmer'
+          ? <DashboardFarmerFigma onNavigate={handleNavigate} displayName={user.displayName} avatarUrl={user.avatarUrl} />
+          : <DashboardKandangMowtitis onNavigate={handleNavigate} />
       )}
 
       {/* 3. Kas & Keuangan */}
@@ -235,10 +239,9 @@ export default function App() {
         <PilihSapiDeteksiCNN onNavigate={handleNavigate} />
       )}
       {(currentScreen === 'hasil_deteksi_mastitis' || currentScreen === 'hasil_cnn_sapi12' || currentScreen === 'rescan_mastitis') && (
-        <HasilDeteksiMastitis
-          onBack={() => handleNavigate('deteksi_mastitis_cnn_inspeksi')}
-          onNavigate={handleNavigate}
-        />
+        user.role === 'farmer'
+          ? <HasilDeteksiFarmerFigma onBack={() => handleNavigate('deteksi_mastitis_cnn_inspeksi')} onNavigate={handleNavigate} />
+          : <HasilDeteksiMastitis onBack={() => handleNavigate('deteksi_mastitis_cnn_inspeksi')} onNavigate={handleNavigate} />
       )}
       {(currentScreen === 'pemindai_rfid' || currentScreen === 'pemindai_rfid_siaga' || currentScreen === 'tap_rfid_sapi12' || currentScreen === 'pindai_rfid_yolo' || currentScreen === 'pindai_rfid_sapi18') && (
         <PemindaiRFID onNavigate={handleNavigate} />

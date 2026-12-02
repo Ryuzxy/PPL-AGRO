@@ -11,6 +11,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 }) => {
   const navItems = [
     {
+      id: 'dashboard_kandang_mowtitis', label: 'Beranda', icon: 'dashboard', activeScreens: ['dashboard_kandang_mowtitis', 'dashboard_mobile'],
+    },
+    {
       id: 'deteksi', label: 'Cek Ambing', icon: 'photo_camera',
       activeScreens: ['deteksi', 'pilih_sapi_deteksi_cnn', 'deteksi_mastitis_cnn_inspeksi', 'hasil_deteksi_mastitis', 'pemindai_rfid', 'telemetri_rutin'],
     },

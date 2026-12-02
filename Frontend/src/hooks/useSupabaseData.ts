@@ -295,6 +295,9 @@ export function useCashflow() {
 
       let sumIncome = 0;
       let sumExpense = 0;
+      let sumTodayIncome = 0;
+      let sumTodayExpense = 0;
+      const today = new Date().toISOString().slice(0, 10);
 
       const activeList: CashTransaction[] = [];
       const archivedList: CashTransaction[] = [];
@@ -303,6 +306,7 @@ export function useCashflow() {
         const isDel = !!inc.is_deleted;
         if (!isDel) {
           sumIncome += inc.jumlah;
+          if (inc.tanggal?.slice(0, 10) === today) sumTodayIncome += inc.jumlah;
         }
         const d = inc.tanggal ? new Date(inc.tanggal) : (inc.created_at ? new Date(inc.created_at) : new Date());
         const item: CashTransaction = {
@@ -332,6 +336,7 @@ export function useCashflow() {
         const isDel = !!exp.is_deleted;
         if (!isDel) {
           sumExpense += exp.jumlah;
+          if (exp.tanggal?.slice(0, 10) === today) sumTodayExpense += exp.jumlah;
         }
         const d = exp.tanggal ? new Date(exp.tanggal) : (exp.created_at ? new Date(exp.created_at) : new Date());
         const item: CashTransaction = {
@@ -365,8 +370,8 @@ export function useCashflow() {
 
       // Cash balance must reflect database records only.
       setTotalBalance(sumIncome - sumExpense);
-      setTodayIncome(sumIncome);
-      setTodayExpense(sumExpense);
+      setTodayIncome(sumTodayIncome);
+      setTodayExpense(sumTodayExpense);
       setTransactions(activeList);
       setArchivedTransactions(archivedList);
     } catch (e: any) {
@@ -494,7 +499,7 @@ export function useCashflow() {
 // 3. Hook for Milk Telemetry
 export function useMilkTelemetry() {
   const [history, setHistory] = useState<HistoriSusu[]>([]);
-  const [totalToday, setTotalToday] = useState<number>(142.8);
+  const [totalToday, setTotalToday] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
   const fetchTelemetry = useCallback(async () => {
@@ -509,8 +514,10 @@ export function useMilkTelemetry() {
 
       if (data && data.length > 0) {
         setHistory(data);
-        const sum = data.reduce((acc, curr) => acc + (curr.jumlah_liter || 0), 0);
-        if (sum > 0) setTotalToday(Number(sum.toFixed(1)));
+        const today = new Date().toISOString().slice(0, 10);
+        const todayRows = data.filter((row) => row.tanggal?.slice(0, 10) === today);
+        const sum = todayRows.reduce((acc, curr) => acc + (curr.jumlah_liter || 0), 0);
+        setTotalToday(Number(sum.toFixed(1)));
       }
     } catch (e: any) {
       console.error('Error fetching milk telemetry:', e);

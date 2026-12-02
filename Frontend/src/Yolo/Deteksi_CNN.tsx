@@ -3,6 +3,7 @@ import { aiApi } from '../lib/aiApi';
 import { supabase } from '../lib/supabase';
 import { DesktopSidebar, MobileBottomNav, MobileDrawer } from '../components/Navigation';
 import { useCows } from '../hooks/useSupabaseData';
+import { isFarmerSession } from '../auth';
 
 interface DeteksiCNNProps {
   onNavigate?: (screen: any, cowId?: string) => void;
@@ -959,8 +960,8 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                           style={{ left: '26%', top: '24%' }}
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-[#8df5e4]"></span>
-                          <span className="text-[10px] font-bold">Depan Kiri</span>
-                          <span className="text-[9px] font-mono text-emerald-300">38.2°C</span>
+
+
                         </div>
 
                         {/* DYNAMIC TEAT NODE 2: Kanan Depan (KD) - Clean Floating Pill */}
@@ -975,8 +976,8 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                           style={{ left: '74%', top: '24%' }}
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-[#8df5e4]"></span>
-                          <span className="text-[10px] font-bold">Depan Kanan</span>
-                          <span className="text-[9px] font-mono text-emerald-300">38.3°C</span>
+
+
                         </div>
 
                         {/* DYNAMIC TEAT NODE 3: Kiri Belakang (KL) - Clean Floating Pill */}
@@ -991,8 +992,8 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                           style={{ left: '26%', top: '76%' }}
                         >
                           <span className="w-1.5 h-1.5 rounded-full bg-[#8df5e4]"></span>
-                          <span className="text-[10px] font-bold">Belakang Kiri</span>
-                          <span className="text-[9px] font-mono text-emerald-300">38.4°C</span>
+
+
                         </div>
 
                         {/* DYNAMIC TEAT NODE 4: Kanan Belakang (KB) Target - Clean Floating Pill */}
@@ -1007,8 +1008,8 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                           style={{ left: '74%', top: '76%' }}
                         >
                           <span className="w-2 h-2 rounded-full bg-[#acf4a4] animate-pulse"></span>
-                          <span className="text-[10px] font-extrabold">Belakang Kanan</span>
-                          <span className="text-[9px] font-mono text-white">38.4°C</span>
+
+
                           <span className="text-[8px] bg-white/20 text-white px-1.5 py-0.2 rounded-full font-bold">Sembuh</span>
                         </div>
 
@@ -1098,6 +1099,32 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                     </div>
                   </div>
 
+                  {isFarmerSession() && <div className="flex flex-col gap-3 p-4 rounded-xl bg-[#f0f3ff] border border-[#dee8ff]">
+                    <div className="flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[#006b5f] text-[20px]">medical_services</span>
+                      <div className="flex flex-col">
+                        <span className="text-[14px] font-bold text-[#111c2d]">Hasil Deteksi &amp; Langkah Penanganan</span>
+                        <span className="text-[11px] text-[#717a6d]">Tindakan berdasarkan hasil pemeriksaan AI</span>
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-[#dee8ff]">
+                      <span className="text-[11px] text-[#717a6d] block">Kesimpulan</span>
+                      <strong className="text-[15px] text-[#00450d]">{aiResult.status_prediksi}</strong>
+                      <p className="text-[12px] text-[#41493e] mt-1">Risiko mastitis {aiResult.probabilitas_mastitis}% — {aiResult.probabilitas_mastitis < 25 ? 'Aman' : 'Perlu pemeriksaan lanjutan'}.</p>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      {(aiResult.probabilitas_mastitis < 25 ? [
+                        'Lanjutkan pemerahan sesuai jadwal rutin.',
+                        'Lakukan teat dip setelah pemerahan.',
+                        'Pantau perubahan suhu, bengkak, atau warna susu.',
+                      ] : [
+                        'Pisahkan susu dari sapi yang terdampak.',
+                        'Bersihkan dan disinfeksi ambing setelah pemerahan.',
+                        'Hubungi mantri atau dokter hewan untuk pemeriksaan lanjutan.',
+                      ]).map((step, index) => <div key={step} className="flex items-start gap-2 text-[12px] text-[#111c2d]"><span className="w-5 h-5 rounded-full bg-[#00450d] text-white flex items-center justify-center text-[10px] font-bold shrink-0">{index + 1}</span><span>{step}</span></div>)}
+                    </div>
+                  </div>}
+                  {!isFarmerSession() && <>
                   {/* 4 Quarters Segmented Table */}
                   <div className="flex flex-col gap-2">
                     <span className="text-[11px] font-extrabold text-[#717a6d] uppercase tracking-wider">Kondisi 4 Puting Susu Sapi</span>
@@ -1110,11 +1137,10 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-[12px] text-[#111c2d] font-bold">Kanan Depan</span>
+                          <span className="text-[12px] text-[#111c2d] font-bold">Kuartir 1</span>
                           <span className="material-symbols-outlined text-[#00450d] text-[18px]">check_circle</span>
                         </div>
                         <div className="text-[11px] text-[#41493e] flex flex-col">
-                          <span>Suhu: 38.3°C</span>
                           <span className="text-[#006b5f] font-bold">Sel Radang: Rendah (Bagus)</span>
                         </div>
                       </div>
@@ -1127,11 +1153,11 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-[12px] text-[#111c2d] font-bold">Kiri Depan</span>
+                          <span className="text-[12px] text-[#111c2d] font-bold">Kuartir 2</span>
                           <span className="material-symbols-outlined text-[#00450d] text-[18px]">check_circle</span>
                         </div>
                         <div className="text-[11px] text-[#41493e] flex flex-col">
-                          <span>Suhu: 38.2°C</span>
+
                           <span className="text-[#006b5f] font-bold">Sel Radang: Rendah (Bagus)</span>
                         </div>
                       </div>
@@ -1146,12 +1172,12 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                         <div className="flex items-center justify-between">
                           <span className="text-[12px] text-[#00201c] font-bold flex items-center gap-1">
                             <span className="material-symbols-outlined text-[15px] text-[#00450d]">healing</span>
-                            Kanan Belakang
+                            Kuartir 3
                           </span>
                           <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#1b5e20] text-white font-bold">Sembuh</span>
                         </div>
                         <div className="text-[11px] text-[#111c2d] flex flex-col">
-                          <span>Suhu: 38.4°C (Normal)</span>
+
                           <span className="text-[#00450d] font-bold">Sel Radang: Rendah (Aman)</span>
                         </div>
                       </div>
@@ -1164,11 +1190,11 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-[12px] text-[#111c2d] font-bold">Kiri Belakang</span>
+                          <span className="text-[12px] text-[#111c2d] font-bold">Kuartir 4</span>
                           <span className="material-symbols-outlined text-[#00450d] text-[18px]">check_circle</span>
                         </div>
                         <div className="text-[11px] text-[#41493e] flex flex-col">
-                          <span>Suhu: 38.4°C</span>
+
                           <span className="text-[#006b5f] font-bold">Sel Radang: Rendah (Bagus)</span>
                         </div>
                       </div>
@@ -1225,6 +1251,7 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                     </div>
                   </div>
 
+                  </>}
                   {saveError && <p className="text-xs text-[#ba1a1a] bg-[#ffdad6] border border-[#ba1a1a]/20 rounded-xl px-3 py-2" role="alert">{saveError}</p>}
 
                   {/* Actions & WhatsApp buttons */}
@@ -1247,7 +1274,7 @@ export default function DeteksiCNN({ onNavigate, cowId = '07', userName = 'Pengg
                       </button>
 
                       <a 
-                        href={`https://wa.me/?text=Laporan%20Kesehatan%20Ambing%20Sapi%20%23${selectedCow.id}%20${selectedCow.name}:%20Kondisi%20Sehat%20(98.6%25),%20Suhu%2038.4C,%20Aman.`}
+                        href={`https://wa.me/?text=Laporan%20Kesehatan%20Ambing%20Sapi%20%23${selectedCow.id}%20${selectedCow.name}:%20Kondisi%20Sehat%20(98.6%25),%20Aman.`}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-[#8df5e4] text-[#00201c] hover:bg-[#70d8c8] transition-colors text-[12px] font-bold"

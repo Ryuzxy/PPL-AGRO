@@ -7,11 +7,14 @@ export interface AppUser {
   id: string;
   email: string;
   role: UserRole;
+  displayName: string;
+  avatarUrl?: string;
 }
 
 export const FARMER_SCREENS = new Set([
 
-  // Udder checks and milking operations.
+  // Farmer dashboard and udder checks.
+  'dashboard_kandang_mowtitis',
   'pemerahan',
   'deteksi',
   'pilih_sapi_deteksi_cnn',
@@ -58,7 +61,10 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
   }
 
   setActiveRole(data.role);
-  return { id: session.user.id, email: session.user.email ?? '', role: data.role };
+  const metadata = session.user.user_metadata ?? {};
+  const displayName = String(metadata.full_name ?? metadata.name ?? metadata.display_name ?? session.user.email?.split('@')[0] ?? 'Pengguna');
+  const avatarUrl = typeof metadata.avatar_url === 'string' ? metadata.avatar_url : undefined;
+  return { id: session.user.id, email: session.user.email ?? '', role: data.role, displayName, avatarUrl };
 }
 
 export async function recordActivity(userId: string, action: string, metadata: { [key: string]: Json | undefined } = {}) {

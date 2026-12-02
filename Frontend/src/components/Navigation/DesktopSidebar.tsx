@@ -48,8 +48,8 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
         {/* Navigation Links */}
         <nav className="flex flex-col gap-1 px-4">
-          {!isFarmerSession() && <button
-            onClick={() => onNavigate?.('dashboard')}
+          <button
+            onClick={() => onNavigate?.(isFarmerSession() ? 'dashboard_kandang_mowtitis' : 'dashboard')}
             className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl transition-all text-left ${
               isScreenActive('dashboard', ['dashboard_kandang_mowtitis', 'dashboard_mobile'])
                 ? 'bg-[#1b5e20] text-white font-bold shadow-sm'
@@ -58,7 +58,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           >
             <span className="material-symbols-outlined text-[20px]">dashboard</span>
             <span>Beranda</span>
-          </button>}
+          </button>
 
           <button
             onClick={() => onNavigate?.('deteksi')}
